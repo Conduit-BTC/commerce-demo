@@ -1,0 +1,18 @@
+# Installed packages and build output
+node_modules/
+dist/
+*.tsbuildinfo
+.tanstack/
+
+# Local relay data, demo keys and local settings: per machine, never committed
+.local-relay/
+.demo/
+.env
+.env*.local
+*.local
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.log

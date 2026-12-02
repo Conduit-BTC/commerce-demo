@@ -1,0 +1,13 @@
+{
+  "name": "commerce-demo",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "setup": "bun scripts/setup.ts",
+    "dev": "bun scripts/dev.ts",
+    "demo:seed": "bun scripts/demo-seed.ts",
+    "demo:reset": "bun scripts/demo-reset.ts"
+  }
+}

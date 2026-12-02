@@ -1,0 +1,124 @@
+/* Establish Tailwind layer precedence before shared imports create layers. */
+@layer properties, theme, base, components, utilities;
+
+@import "./reset.css";
+@import "./setup.css";
+@import "./theme.css";
+@import "./typography.css";
+
+@layer base {
+  @supports (scrollbar-gutter: stable) {
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    html body[data-scroll-locked] {
+      margin-right: 0 !important;
+      --removed-body-scroll-bar-size: 0px !important;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-synthesis: none;
+    overflow-wrap: anywhere;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body #root {
+    display: grid;
+    grid-auto-rows: auto 1fr auto;
+    min-height: 100vh;
+  }
+
+  #root {
+    position: relative;
+    /* Out-of-flow form/accessibility controls must not enlarge the document.
+       Unlike hidden, clip does not create another scroll owner: Market and
+       mobile Merchant keep their normal document scrolling and sticky chrome. */
+    overflow: clip;
+  }
+}
+
+@layer components {
+  /* Shared scrollbar styling (legacy look). */
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: 4px;
+  }
+
+  *::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      to bottom,
+      var(--primary-500),
+      var(--secondary-500)
+    );
+    border-radius: var(--radius-lg);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    filter: brightness(1.15);
+  }
+}
+
+@layer utilities {
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.7s both;
+  }
+
+  .animate-fade-in-slow {
+    animation: fadeIn 1.5s both;
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.halftone {
+  background-color: var(--neutral-900);
+  background-image: radial-gradient(
+    circle at center,
+    var(--neutral-700) 10%,
+    transparent 0
+  );
+  background-size: 1rem 1rem;
+  background-repeat: round;
+}
+
+@keyframes spin-once {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+.hover-spin-once:hover {
+  animation: spin-once 0.4s ease-in-out;
+}
