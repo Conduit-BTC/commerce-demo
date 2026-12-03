@@ -8,8 +8,15 @@
 //   - two products (kind 30402) that use those rates.
 // Every event is replaceable, so running it again replaces the store instead
 // of adding copies. Needs the relay running (`bun run dev`).
+//
+// bun run demo:seed:live (DEMO_LIVE=1) fills the live store instead, on the
+// live relay (ws://127.0.0.1:7778): the same seller and buyer, but products
+// and shipping priced at a few sats, because live payments are real. It
+// keeps profiles that already exist there, so the Lightning address the
+// seller entered in the seller app survives a re-seed.
 import { join } from "node:path"
 import {
+  LIVE,
   LOCAL_RELAY,
   RELAY_PORT,
   SELLER,
@@ -33,12 +40,12 @@ function assertLocalRelay(url: string): void {
     fail(`Refusing to publish to ${url}: the demo only publishes to ws://127.0.0.1:${RELAY_PORT}.`)
 }
 if (process.argv.length > 2)
-  fail(`demo:seed takes no arguments; it only publishes to ${LOCAL_RELAY}.`)
+  fail(`This takes no arguments; it only publishes to ${LOCAL_RELAY}.`)
 assertLocalRelay(LOCAL_RELAY)
 if (!(await portInUse(RELAY_PORT)))
   fail(
     `The local relay is not running (${LOCAL_RELAY}).\n` +
-      "Start `bun run dev` in another terminal first, then run this again."
+      `Start \`bun run ${LIVE ? "dev:live" : "dev"}\` in another terminal first, then run this again.`
   )
 
 const keys = readKeys()
@@ -74,7 +81,7 @@ configureConduitApp({
   ...Object.fromEntries(unset.map((key) => [key, ""])),
   mode: "mock",
   e2eRelayUrl: LOCAL_RELAY,
-  lightningNetwork: "mock",
+  lightningNetwork: LIVE ? "mainnet" : "mock",
   runtimeHostname: "localhost",
   printRelayMap: false,
   settings: sellConfig.default,
@@ -130,19 +137,31 @@ async function publish(
 }
 
 // 1. Profiles (kind 0). Written by hand: core exports no kind-0 builder.
-await publish(sellerKey, {
+// Live mode keeps a profile that exists (it may hold the seller's real
+// Lightning address, entered in the seller app).
+async function publishProfile(
+  secretKey: Uint8Array,
+  draft: { kind: number; tags: string[][]; content: string }
+): Promise<void> {
+  const author = tools.getPublicKey(secretKey)
+  if (LIVE && (await query({ kinds: [EVENT_KINDS.PROFILE], authors: [author] })).length)
+    return
+  await publish(secretKey, draft)
+}
+await publishProfile(sellerKey, {
   kind: EVENT_KINDS.PROFILE,
   tags: [],
   content: JSON.stringify({
     name: "Demo Seller",
     display_name: "Demo Seller",
-    about:
-      "A demo store on a local relay. Test mode only: nothing here is real and no money moves.",
+    about: LIVE
+      ? "A demo store on a local relay. Live mode: payments are real, a few sats each."
+      : "A demo store on a local relay. Test mode only: nothing here is real and no money moves.",
     picture:
       "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=256&h=256&q=60",
   }),
 })
-await publish(buyerKey, {
+await publishProfile(buyerKey, {
   kind: EVENT_KINDS.PROFILE,
   tags: [],
   content: JSON.stringify({ name: "Demo Buyer", display_name: "Demo Buyer" }),
@@ -170,7 +189,7 @@ draft.currency = "SATS"
 draft.domestic.rules[0] = {
   ...draft.domestic.rules[0],
   country: "US",
-  bands: [{ ...draft.domestic.rules[0].bands[0], maxWeight: "5000", price: "5000" }],
+  bands: [{ ...draft.domestic.rules[0].bands[0], maxWeight: "5000", price: LIVE ? "2" : "5000" }],
 }
 const policy = core.buildShippingPolicyFromDraft(draft, {
   blockedCountries: sellConfig.default.shipping.blockedCountries,
@@ -229,7 +248,7 @@ try {
 // 4. Products (kind 30402). Core's listing builder is not exported, so the
 // tags are written by hand, in the order and form the seller app's builder
 // writes them for a simple physical product with table shipping.
-const products = [
+const testProducts = [
   {
     d: "demo-mug",
     title: "Demo Mug",
@@ -255,6 +274,35 @@ const products = [
     tags: ["demo", "backpack", "bags"],
   },
 ]
+// Live: real money, so a few sats each. One priced in sats, one in dollars
+// (paying it converts at the current exchange rate).
+const liveProducts = [
+  {
+    d: "live-sticker",
+    title: "Live Sticker",
+    price: ["21", "SATS"],
+    summary:
+      "A demo listing for trying real Lightning payments: 21 sats, on your local relay only.",
+    stock: 100,
+    weightGrams: 10,
+    image:
+      "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=60",
+    tags: ["demo", "live", "sticker"],
+  },
+  {
+    d: "live-pin",
+    title: "Live Pin",
+    price: ["0.05", "USD"],
+    summary:
+      "A demo listing for trying real Lightning payments priced in dollars: 5 cents, on your local relay only.",
+    stock: 100,
+    weightGrams: 10,
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&q=60",
+    tags: ["demo", "live", "pin"],
+  },
+]
+const products = LIVE ? liveProducts : testProducts
 const pages: string[] = []
 for (const product of products) {
   await publish(sellerKey, {
@@ -288,7 +336,7 @@ relay.close()
 console.log(`
 Demo store published to ${LOCAL_RELAY} (this machine only):
   "Demo Seller" with a profile, a private inbox, shipping rates
-  (US addresses, 5,000 sats up to 5 kg) and ${products.length} products.
+  (US addresses, ${LIVE ? "2 sats" : "5,000 sats"} up to 5 kg) and ${products.length} products.
 
 Open:
   Shop           ${SHOP_URL}
@@ -299,6 +347,12 @@ Sign in with these keys (Sign in, then paste the secret key):
   Buyer, in the shop:         ${tools.nip19.nsecEncode(buyerKey)}
   Seller, in the seller app:  ${tools.nip19.nsecEncode(sellerKey)}
 
-Demo only, never real money: these are throwaway test keys for this machine's local relay.`)
+${
+  LIVE
+    ? `LIVE: payments are real. These keys are throwaway demo keys for this machine's
+local relay; never use them anywhere else. Before a buyer can pay at checkout,
+sign in to the seller app and add your Lightning address there. Use small amounts.`
+    : "Demo only, never real money: these are throwaway test keys for this machine's local relay."
+}`)
 // Core keeps timers running for the browser; this script is done.
 process.exit(0)

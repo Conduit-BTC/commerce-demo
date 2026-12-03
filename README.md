@@ -57,13 +57,56 @@ Ctrl-C in the first terminal stops everything.
 4. Back in the shop, **Orders** shows each step as it happens.
 
 The demo seller has no Lightning address on purpose, so the shop offers
-"Send order" (pay later) and the seller confirms payment by hand. Do not add
-a real Lightning address or connect a real wallet. The seller app's home
-page says "Finish setup" (Wallets and Network need completion): that is
-expected in the demo, and orders work without them.
+"Send order" (pay later) and the seller confirms payment by hand: in test
+mode no payment can go through. An invoice the seller sends in test mode is
+a fake one: the shop says it has no valid payment hash and offers no way to
+pay or report it. That is expected; use live mode to see those screens. Do
+not add a real Lightning address or connect a real wallet in test mode. The
+seller app's home page says "Finish setup" (Wallets and Network need
+completion): that is expected in the demo, and orders work without them.
+
+[CHECKOUT-PATHS.md](CHECKOUT-PATHS.md) lists every way to check out and pay,
+how to reach each one, and whether test mode can show it.
 
 `bun run demo:seed` can be run again at any time: it puts the store back as
 it was (products, stock, shipping, profiles). Orders stay.
+
+## Live mode: real payments
+
+The payment screens (paying at checkout, paying an invoice, reports,
+retries, expired invoices) need real Lightning payments. Live mode runs the
+same two apps with real payments of a few sats, while every order, listing
+and profile still stays on a relay on this machine. What leaves the machine:
+the payments themselves (through your wallets), Lightning address lookups,
+exchange rates and product images.
+
+```sh
+bun run dev:live         # shop http://localhost:5173, seller app http://localhost:5174
+bun run demo:seed:live   # second terminal: a 21-sat sticker, a 5-cent pin, 2 sats shipping
+```
+
+1. **Seller app** (localhost:5174): sign in with the seller key. In
+   **Wallets**, add your Lightning address (the shop needs it to offer
+   paying at checkout) and, to see invoices confirm themselves, connect a
+   receiving wallet (Nostr Wallet Connect).
+2. **Shop** (localhost:5173): sign in with the buyer key. In **Wallet**,
+   connect a wallet to pay from the shop, or pay invoices from any wallet
+   app with the QR code.
+3. Order as in test mode, and pick the paths to try from
+   [CHECKOUT-PATHS.md](CHECKOUT-PATHS.md).
+
+Keep it safe:
+
+- Enter your Lightning address and wallet connection only in those
+  screens. Never put them in a file, an `.env`, a terminal, a chat with an AI
+  assistant or a screenshot: a wallet connection can spend from the wallet.
+  The apps keep them in this browser's storage for localhost:5173 and 5174.
+- Use a wallet made for testing, with a small balance and, where the wallet
+  allows it, a small budget for the connection.
+- Both apps show a red **LIVE** badge in the header while payments are
+  real. Live and test mode have separate stores and browser data.
+- When you are done, disconnect the wallets in both apps and revoke the
+  connections in your wallet.
 
 ## Where the design lives
 
@@ -108,20 +151,22 @@ builds both apps (with Bun, so the Node.js version does not matter).
 
 ## Rules
 
-- **Test keys only, never real money.** The demo keys are made on your
-  machine by `bun run setup` and kept in `.demo/keys.json`, which git
-  ignores. Never use them anywhere else, and never sign in here with a real
-  key or wallet.
-- **Never a public relay.** `bun run dev` runs both apps in mock mode
-  against the local relay on `ws://127.0.0.1:7777`, and `bun run demo:seed`
-  publishes only there. Do not run `bun run dev` inside `shop/` or
-  `seller/`: without `:mock` the apps use public relays and real payments.
-- Never commit `.env` files, keys or the `.local-relay/` data (git ignores
-  them).
-- **To start over**: stop `bun run dev`, run `bun run demo:reset` (deletes
-  the relay data and the demo keys), then `bun run setup`, `bun run dev` and
+- **Test keys only; real money only in live mode, a few sats at a time.**
+  The demo keys are made on your machine by `bun run setup` and kept in
+  `.demo/keys.json`, which git ignores. Never use them anywhere else, and
+  never sign in here with a real key.
+- **Never a public relay.** `bun run dev` and `bun run dev:live` keep both
+  apps on a relay on this machine (`ws://127.0.0.1:7777`, live
+  `ws://127.0.0.1:7778`), and the seed scripts publish only there. Do not
+  run `bun run dev` inside `shop/` or `seller/`: without `:mock` the apps
+  use public relays and real payments.
+- Never commit `.env` files, keys or the `.local-relay/` and
+  `.local-relay-live/` data (git ignores them).
+- **To start over**: stop the apps, run `bun run demo:reset` (deletes both
+  relays' data and the demo keys), then `bun run setup`, `bun run dev` and
   `bun run demo:seed`. Sign out in both apps, or clear the site data for
-  localhost:3000 and localhost:3001: the browser still remembers the old keys.
+  localhost:3000, 3001, 5173 and 5174: the browser still remembers the old keys (and,
+  after live mode, any wallet you did not disconnect).
 
 ## Updating core later
 

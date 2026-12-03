@@ -6,6 +6,7 @@ dist/
 
 # Local relay data, demo keys and local settings: per machine, never committed
 .local-relay/
+.local-relay-live/
 .demo/
 .env
 .env*.local
