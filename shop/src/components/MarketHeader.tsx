@@ -576,6 +576,19 @@ export function MarketHeader({
       <div className="market-header-layout mx-auto min-h-16 max-w-7xl px-4 py-3">
         <div className="market-header-brand flex min-w-0 items-center gap-2">
           <Logo />
+          {/* commerce-demo live mode: real Lightning payments while mock
+              mode keeps every order on a local relay. Shown at every width,
+              so real money is never mistaken for a test. */}
+          {config.lightningNetwork === "mainnet" &&
+            import.meta.env.MODE === "mock" && (
+              <Badge
+                variant="secondary"
+                title="Real Lightning payments; orders stay on a local relay"
+                className="border border-[var(--error)] bg-[color-mix(in_srgb,var(--error)_12%,transparent)] text-[10px] uppercase tracking-wider text-[var(--error-text)]"
+              >
+                live
+              </Badge>
+            )}
           {config.lightningNetwork !== "mainnet" && (
             <Badge
               variant="secondary"

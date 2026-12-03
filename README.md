@@ -58,8 +58,10 @@ Ctrl-C in the first terminal stops everything.
 
 The demo seller has no Lightning address on purpose, so the shop offers
 "Send order" (pay later) and the seller confirms payment by hand: in test
-mode no payment can go through. Do not add a real Lightning address or
-connect a real wallet in test mode; use live mode (below) for payments. The
+mode no payment can go through. An invoice the seller sends in test mode is
+a fake one: the shop says it has no valid payment hash and offers no way to
+pay or report it. That is expected; use live mode to see those screens. Do
+not add a real Lightning address or connect a real wallet in test mode. The
 seller app's home page says "Finish setup" (Wallets and Network need
 completion): that is expected in the demo, and orders work without them.
 
@@ -101,8 +103,8 @@ Keep it safe:
   The apps keep them in this browser's storage for localhost:3002 and 3003.
 - Use a wallet made for testing, with a small balance and, where the wallet
   allows it, a small budget for the connection.
-- Nothing on screen says the money is real (the MOCK badge is gone); the
-  terminal does. Live and test mode have separate stores and browser data.
+- Both apps show a red **LIVE** badge in the header while payments are
+  real. Live and test mode have separate stores and browser data.
 - When you are done, disconnect the wallets in both apps and revoke the
   connections in your wallet.
 

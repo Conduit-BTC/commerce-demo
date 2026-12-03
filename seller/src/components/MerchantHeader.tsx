@@ -259,6 +259,18 @@ function MerchantNavLinks({
 }
 
 function NetworkBadge() {
+  // commerce-demo live mode: real Lightning payments while mock mode keeps
+  // every order on a local relay.
+  if (config.lightningNetwork === "mainnet" && import.meta.env.MODE === "mock")
+    return (
+      <Badge
+        variant="secondary"
+        title="Real Lightning payments; orders stay on a local relay"
+        className="mt-4 border border-[var(--error)] bg-[color-mix(in_srgb,var(--error)_12%,transparent)] text-[var(--error-text)]"
+      >
+        live
+      </Badge>
+    )
   if (config.lightningNetwork === "mainnet") return null
 
   return (
