@@ -1,23 +1,37 @@
 // bun run dev: starts the local relay (ws://127.0.0.1:7777), the shop
-// (http://localhost:3000) and the seller app (http://localhost:3001), both in
-// mock mode, with prefixed output. Ctrl-C stops all three; so does any one of
-// them exiting. Refuses to start while one of the ports is busy.
+// (http://localhost:3000) and the seller app (http://localhost:3001), with
+// test payments (no money moves), and prefixed output. Ctrl-C stops all
+// three; so does any one of them exiting. Refuses to start while one of the
+// ports is busy.
+//
+// bun run dev:live (DEMO_LIVE=1): the same with real Lightning payments, on
+// its own relay (ws://127.0.0.1:7778) and ports (shop 3002, seller app 3003).
+//
+// Both run the apps in Vite's mock mode, which is what keeps every Nostr read
+// and write on the one local relay (VITE_E2E_RELAY_URL; core and the apps'
+// vite.config.ts refuse anything but a loopback relay there). The payment
+// mode is separate: VITE_LIGHTNING_NETWORK, "mock" or "mainnet", set here
+// for both apps, so a value left in a .env file cannot change it.
 import { type ChildProcess, spawn } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { createInterface } from "node:readline"
 import {
+  LIVE,
   LOCAL_RELAY,
   PORTS,
   RELAY_DATA,
   RELAY_PORT,
   ROOT,
   SELLER,
+  SELLER_PORT,
   SELLER_URL,
   SHOP,
+  SHOP_PORT,
   SHOP_URL,
   fail,
   portInUse,
+  redactSecrets,
 } from "./lib"
 
 for (const app of [SHOP, SELLER]) {
@@ -25,7 +39,7 @@ for (const app of [SHOP, SELLER]) {
   if (
     !existsSync(join(app, "node_modules")) ||
     !existsSync(env) ||
-    !readFileSync(env, "utf8").includes(`VITE_E2E_RELAY_URL=${LOCAL_RELAY}`)
+    !readFileSync(env, "utf8").includes("VITE_E2E_RELAY_URL=ws://127.0.0.1:")
   )
     fail(`${app} is not set up for the demo. Run: bun run setup`)
 }
@@ -36,8 +50,8 @@ for (const { port, name } of PORTS)
 if (busy.length)
   fail(
     `Not starting: ${busy.length > 1 ? "ports" : "port"} ${busy.join(", ")} ${busy.length > 1 ? "are" : "is"} already in use.\n` +
-      `Is \`bun run dev\` already running in another terminal? Stop it (Ctrl-C) or\n` +
-      `whatever else uses the port, then run \`bun run dev\` again.`
+      `Is the demo already running in another terminal? Stop it (Ctrl-C) or\n` +
+      `whatever else uses the port, then try again.`
   )
 
 const color = process.stdout.isTTY
@@ -47,6 +61,12 @@ const color = process.stdout.isTTY
 // `bun --bun` runs Vite on Bun, so an old Node.js on the machine does not
 // matter. Each service gets its own process group (detached), so stopping
 // one stops everything it started.
+// The payment mode and the relay, for both apps. Process variables take
+// precedence over the .env files.
+const appEnv = {
+  VITE_E2E_RELAY_URL: LOCAL_RELAY,
+  VITE_LIGHTNING_NETWORK: LIVE ? "mainnet" : "mock",
+}
 const services = [
   {
     name: "relay",
@@ -63,15 +83,15 @@ const services = [
     name: "shop",
     tint: 36,
     cwd: SHOP,
-    command: ["bun", "--bun", "run", "dev:mock", "--strictPort"],
-    env: {},
+    command: ["bun", "--bun", "run", "dev:mock", "--strictPort", "--port", String(SHOP_PORT)],
+    env: appEnv,
   },
   {
     name: "seller",
     tint: 33,
     cwd: SELLER,
-    command: ["bun", "--bun", "run", "dev:mock", "--strictPort"],
-    env: {},
+    command: ["bun", "--bun", "run", "dev:mock", "--strictPort", "--port", String(SELLER_PORT)],
+    env: appEnv,
   },
 ]
 const width = Math.max(...services.map((service) => service.name.length))
@@ -118,7 +138,7 @@ for (const service of services) {
   for (const stream of [child.stdout!, child.stderr!])
     createInterface({ input: stream }).on("line", (line) => {
       if (/ready in|listening on/i.test(line)) ready.add(service.name)
-      console.log(`${prefix} ${line}`)
+      console.log(`${prefix} ${redactSecrets(line)}`)
     })
   const exited = new Promise<void>((done) =>
     child.once("exit", (code, signal) => {
@@ -155,16 +175,27 @@ while (!stopping) {
     (await answers(SHOP_URL)) &&
     (await answers(SELLER_URL))
   ) {
+    const data = LIVE ? ".local-relay-live/" : ".local-relay/"
     console.log(
       color(
-        32,
+        LIVE ? 31 : 32,
         [
           "",
-          "Ready (mock mode: no money moves, local relay only):",
+          LIVE
+            ? "Ready. LIVE: real Lightning payments, real money. Orders stay on the local relay."
+            : "Ready (test mode: no money moves, local relay only):",
           `  Shop        ${SHOP_URL}`,
           `  Seller app  ${SELLER_URL}`,
-          `  Relay       ${LOCAL_RELAY} (data in .local-relay/)`,
-          "First time? In a second terminal: bun run demo:seed",
+          `  Relay       ${LOCAL_RELAY} (data in ${data})`,
+          LIVE
+            ? "First time? In a second terminal: bun run demo:seed:live"
+            : "First time? In a second terminal: bun run demo:seed",
+          ...(LIVE
+            ? [
+                "Enter your Lightning address and wallet connection only in the apps' own",
+                "screens, never in a file, a terminal or a chat. Use small amounts.",
+              ]
+            : []),
           "Ctrl-C stops all three.",
           "",
         ].join("\n")
