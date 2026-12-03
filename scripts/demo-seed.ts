@@ -287,7 +287,7 @@ const liveProducts = [
     weightGrams: 10,
     image:
       "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=60",
-    tags: ["demo", "live"],
+    tags: ["demo", "live", "sticker"],
   },
   {
     d: "live-pin",
@@ -299,7 +299,7 @@ const liveProducts = [
     weightGrams: 10,
     image:
       "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&q=60",
-    tags: ["demo", "live"],
+    tags: ["demo", "live", "pin"],
   },
 ]
 const products = LIVE ? liveProducts : testProducts

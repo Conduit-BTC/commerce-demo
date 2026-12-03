@@ -81,15 +81,15 @@ the payments themselves (through your wallets), Lightning address lookups,
 exchange rates and product images.
 
 ```sh
-bun run dev:live         # shop http://localhost:3002, seller app http://localhost:3003
+bun run dev:live         # shop http://localhost:5173, seller app http://localhost:5174
 bun run demo:seed:live   # second terminal: a 21-sat sticker, a 5-cent pin, 2 sats shipping
 ```
 
-1. **Seller app** (localhost:3003): sign in with the seller key. In
+1. **Seller app** (localhost:5174): sign in with the seller key. In
    **Wallets**, add your Lightning address (the shop needs it to offer
    paying at checkout) and, to see invoices confirm themselves, connect a
    receiving wallet (Nostr Wallet Connect).
-2. **Shop** (localhost:3002): sign in with the buyer key. In **Wallet**,
+2. **Shop** (localhost:5173): sign in with the buyer key. In **Wallet**,
    connect a wallet to pay from the shop, or pay invoices from any wallet
    app with the QR code.
 3. Order as in test mode, and pick the paths to try from
@@ -100,7 +100,7 @@ Keep it safe:
 - Enter your Lightning address and wallet connection only in those
   screens. Never put them in a file, an `.env`, a terminal, a chat with an AI
   assistant or a screenshot: a wallet connection can spend from the wallet.
-  The apps keep them in this browser's storage for localhost:3002 and 3003.
+  The apps keep them in this browser's storage for localhost:5173 and 5174.
 - Use a wallet made for testing, with a small balance and, where the wallet
   allows it, a small budget for the connection.
 - Both apps show a red **LIVE** badge in the header while payments are
@@ -165,7 +165,7 @@ builds both apps (with Bun, so the Node.js version does not matter).
 - **To start over**: stop the apps, run `bun run demo:reset` (deletes both
   relays' data and the demo keys), then `bun run setup`, `bun run dev` and
   `bun run demo:seed`. Sign out in both apps, or clear the site data for
-  localhost:3000 to 3003: the browser still remembers the old keys (and,
+  localhost:3000, 3001, 5173 and 5174: the browser still remembers the old keys (and,
   after live mode, any wallet you did not disconnect).
 
 ## Updating core later

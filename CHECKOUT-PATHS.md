@@ -7,7 +7,7 @@ paid, in this shop and seller app, and how to reach each one here.
   moves. Payments are faked, and a fake payment can never finish: an order
   becomes paid only when the seller presses **Confirm payment received**.
   Good for the order screens, forms and states before and after payment.
-- **Live mode** (`bun run dev:live`, shop on 3002, seller app on 3003): real
+- **Live mode** (`bun run dev:live`, shop on 5173, seller app on 5174): real
   Lightning payments of a few sats, with every order still on a relay on
   this machine. Needed for every payment screen. See "Live mode" in the
   README for the setup.

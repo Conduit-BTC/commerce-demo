@@ -20,8 +20,11 @@ export const LIVE = process.env.DEMO_LIVE === "1"
 /** The only relay the demo uses. Never a public relay. */
 export const RELAY_PORT = LIVE ? 7778 : 7777
 export const LOCAL_RELAY = `ws://127.0.0.1:${RELAY_PORT}`
-export const SHOP_PORT = LIVE ? 3002 : 3000
-export const SELLER_PORT = LIVE ? 3003 : 3001
+// Core links the shop and the seller app to each other (share links, order
+// links) only on its known local port pairs: 3000/3001, 5173/5174 and
+// 7000/7001. Live mode takes 5173/5174 (macOS often holds 7000 for AirPlay).
+export const SHOP_PORT = LIVE ? 5173 : 3000
+export const SELLER_PORT = LIVE ? 5174 : 3001
 export const SHOP_URL = `http://localhost:${SHOP_PORT}`
 export const SELLER_URL = `http://localhost:${SELLER_PORT}`
 export const PORTS = [

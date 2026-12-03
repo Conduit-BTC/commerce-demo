@@ -12,7 +12,7 @@ look and feel, including the cart, checkout and order screens.
 | `bun run setup`          | Installs both apps, makes this machine's demo keys. Once.                  |
 | `bun run dev`            | Test mode: relay, shop (3000) and seller app (3001). No money moves.       |
 | `bun run demo:seed`      | Fills the test store and prints the sign-in keys.                          |
-| `bun run dev:live`       | Live mode: real Lightning payments; relay, shop (3002), seller app (3003). |
+| `bun run dev:live`       | Live mode: real Lightning payments; relay, shop (5173), seller app (5174). |
 | `bun run demo:seed:live` | Fills the live store (items of a few sats).                                |
 | `bun run check`          | Typechecks and builds both apps. Run it after every change.                |
 | `bun run demo:reset`     | Deletes both relays' data and the demo keys (stop the apps first).         |

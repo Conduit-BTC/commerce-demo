@@ -5,7 +5,7 @@
 // ports is busy.
 //
 // bun run dev:live (DEMO_LIVE=1): the same with real Lightning payments, on
-// its own relay (ws://127.0.0.1:7778) and ports (shop 3002, seller app 3003).
+// its own relay (ws://127.0.0.1:7778) and ports (shop 5173, seller app 5174).
 //
 // Both run the apps in Vite's mock mode, which is what keeps every Nostr read
 // and write on the one local relay (VITE_E2E_RELAY_URL; core and the apps'
