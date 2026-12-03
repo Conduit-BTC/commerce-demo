@@ -7,6 +7,7 @@
   "scripts": {
     "setup": "bun scripts/setup.ts",
     "dev": "bun scripts/dev.ts",
+    "check": "cd shop && bun --bun run check && cd ../seller && bun --bun run check",
     "demo:seed": "bun scripts/demo-seed.ts",
     "demo:reset": "bun scripts/demo-reset.ts"
   }

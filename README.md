@@ -70,16 +70,16 @@ it was (products, stock, shipping, profiles). Orders stay.
 Each app is its own project with **its own copy of the UI kit**: a change in
 `shop/src/ui` does not change `seller/src/ui`, and the other way round.
 
-| What                         | Shop                                     | Seller app                               |
-| ---------------------------- | ---------------------------------------- | ---------------------------------------- |
-| Store name, brand settings   | `shop/shop.config.ts` (`app`, `brand`)   | `seller/sell.config.ts` (`app`, `brand`) |
-| Colours and themes           | `shop/src/ui/styles/theme.css`           | `seller/src/ui/styles/theme.css`         |
-| Fonts                        | `shop/src/ui/styles/typography.css`      | `seller/src/ui/styles/typography.css`    |
+| What                         | Shop                                                        | Seller app                                                      |
+| ---------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| Store name, brand settings   | `shop/shop.config.ts` (`app`, `brand`)                      | `seller/sell.config.ts` (`app`, `brand`)                        |
+| Colours and themes           | `shop/src/ui/styles/theme.css`                              | `seller/src/ui/styles/theme.css`                                |
+| Fonts                        | `shop/src/ui/styles/typography.css`                         | `seller/src/ui/styles/typography.css`                           |
 | Tailwind                     | `shop/tailwind.config.js`, `shop/src/ui/tailwind.preset.js` | `seller/tailwind.config.js`, `seller/src/ui/tailwind.preset.js` |
-| UI kit (buttons, cards, ...) | `shop/src/ui/components`                 | `seller/src/ui/components`               |
-| App components               | `shop/src/components`                    | `seller/src/components`                  |
-| Pages                        | `shop/src/routes`                        | `seller/src/routes`                      |
-| Logo, icons                  | `shop/public`                            | `seller/public`                          |
+| UI kit (buttons, cards, ...) | `shop/src/ui/components`                                    | `seller/src/ui/components`                                      |
+| App components               | `shop/src/components`                                       | `seller/src/components`                                         |
+| Pages                        | `shop/src/routes`                                           | `seller/src/routes`                                             |
+| Logo, icons                  | `shop/public`                                               | `seller/public`                                                 |
 
 `shop/AGENTS.md` and `seller/AGENTS.md` are the full guides: where every
 piece of branding lives, recipes, and the rules (which screens hold payment
@@ -87,9 +87,24 @@ logic that must not change). Changes show up in the browser as you save.
 Keep the `app` block the same in both config files: that is how the two apps
 recognise each other.
 
-To check a change, run `bun run check` (typecheck and build) in the app you
-changed, for example `cd shop && bun run check`. If your computer has a
-Node.js older than 20, use `bun --bun run check`.
+To check your changes, run `bun run check` in this folder: it typechecks and
+builds both apps (with Bun, so the Node.js version does not matter).
+
+## Experimenting
+
+- Try each idea on its own git branch (`git switch -c try-dark-header`), so
+  you can keep it, compare it or throw it away.
+- To throw away every change since the last commit: `git restore .` and
+  `git clean -fd`. Your demo keys, settings and store data stay (git ignores
+  them).
+- Adding or removing a page in `src/routes` also changes
+  `src/routeTree.gen.ts`; it is generated, and goes in the same commit.
+- Saving a config file (`shop.config.ts`, `sell.config.ts`,
+  `vite.config.ts`) restarts that app's server; the page reloads by itself
+  in a second or two. If an app stops answering, press Ctrl-C and run
+  `bun run dev` again: nothing is lost.
+- Coding with an AI assistant: `AGENTS.md` (and `CLAUDE.md`, for Claude
+  Code) tells it the rules of this repository.
 
 ## Rules
 
